@@ -15,7 +15,7 @@ export const ZOMBIE_ARCHETYPES: Record<ZombieKind, ZombieConfig> = {
   normal: {
     kind: 'normal',
     maxHp: 80,
-    speed: 24,
+    speed: 20,
     attackDamage: 12,
     attackCooldown: 1.35,
     drawHeight: 112,
@@ -24,7 +24,7 @@ export const ZOMBIE_ARCHETYPES: Record<ZombieKind, ZombieConfig> = {
   fast: {
     kind: 'fast',
     maxHp: 45,
-    speed: 38,
+    speed: 32,
     attackDamage: 8,
     attackCooldown: 1.0,
     drawHeight: 96,
@@ -33,7 +33,7 @@ export const ZOMBIE_ARCHETYPES: Record<ZombieKind, ZombieConfig> = {
   tank: {
     kind: 'tank',
     maxHp: 170,
-    speed: 14,
+    speed: 12,
     attackDamage: 20,
     attackCooldown: 1.8,
     drawHeight: 132,

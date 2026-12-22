@@ -3,77 +3,177 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Flag Defense — Pixel-Art Typing Game</title>
+    <title>Undead Flags — Pixel-Art Typing Defense</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <main id="app">
       <div class="game-stage">
-        <canvas id="game-canvas" aria-label="Flag Defense game canvas"></canvas>
+        <canvas id="game-canvas" aria-label="Undead Flags game canvas"></canvas>
 
-        <!-- HUD overlay -->
+        <!-- Pixel-Art HUD overlay -->
         <header class="hud" aria-label="Game status">
           <div class="hud-group">
-            <div class="hud-pill">
+            <div class="hud-pill pixel-box">
               <span class="hud-label">HP</span>
               <div class="hp-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
                 <div id="hp-fill" class="hp-fill" style="width: 100%"></div>
               </div>
               <span id="hp-value" class="hud-value">100/100</span>
             </div>
-            <div class="hud-pill">
+            <div class="hud-pill pixel-box">
               <span class="hud-label">WAVE</span>
               <span id="wave-value" class="hud-value">1</span>
             </div>
           </div>
 
           <div class="hud-group">
-            <div class="hud-pill">
+            <div class="hud-pill pixel-box">
               <span class="hud-label">STREAK</span>
               <span id="streak-value" class="hud-value">0x</span>
             </div>
-            <div class="hud-pill">
+            <div class="hud-pill pixel-box">
               <span class="hud-label">SCORE</span>
               <span id="score-value" class="hud-value">0</span>
             </div>
-            <div class="hud-pill">
+            <div class="hud-pill pixel-box">
               <span class="hud-label">BEST</span>
               <span id="best-value" class="hud-value">0</span>
             </div>
-            <div class="hud-pill hud-fps">
-              <span id="fps-value">60 FPS</span>
-            </div>
+
+            <!-- Pixel-Art SFX Toggle Switch -->
+            <button
+              id="mute-btn"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              class="sfx-toggle pixel-box"
+              title="Toggle 8-bit sound effects"
+            >
+              <svg class="pixel-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill="currentColor" d="M2 6h3l4-3v10l-4-3H2V6z" />
+                <path class="sfx-waves" fill="currentColor" d="M11 5h1v6h-1V5zm2-2h1v10h-1V3z" />
+                <path class="sfx-mute-x" fill="#f87171" d="M11 6h1v1h1V6h1v1h-1v2h1v1h-1V9h-1v1h-1V9h1V7h-1V6z" />
+              </svg>
+              <span class="toggle-track">
+                <span class="toggle-knob"></span>
+              </span>
+            </button>
+
+            <!-- Pixel-Art Pause / Play Icon Button -->
+            <button
+              id="pause-btn"
+              type="button"
+              class="hud-icon-btn pixel-btn hidden"
+              title="Pause game (Esc)"
+              aria-label="Pause game"
+            >
+              <svg id="pause-icon-svg" class="pixel-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="3" y="2" width="4" height="12" fill="currentColor" />
+                <rect x="9" y="2" width="4" height="12" fill="currentColor" />
+              </svg>
+              <svg id="play-icon-svg" class="pixel-icon hidden" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill="currentColor" d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4V2z" />
+              </svg>
+            </button>
           </div>
         </header>
 
-        <!-- Game Over Overlay -->
-        <div id="gameover-overlay" class="gameover-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
-          <div class="gameover-card">
-            <h2 class="gameover-title">GAME OVER</h2>
-            <p class="gameover-subtitle">The zombies broke through the line.</p>
-            <div class="gameover-stats">
-              <div class="stat-box">
-                <span class="stat-label">WAVE</span>
-                <span id="go-wave" class="stat-value">1</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-label">ZOMBIES</span>
-                <span id="go-kills" class="stat-value">0</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-label">SCORE</span>
-                <span id="go-score" class="stat-value">0</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-label">BEST</span>
-                <span id="go-best" class="stat-value">0</span>
-              </div>
-            </div>
-            <button id="restart-btn" type="button" class="submit-btn restart-btn">PLAY AGAIN</button>
+        <!-- Floating Start / Title Screen (No Card!) -->
+        <div id="start-overlay" class="start-overlay" role="dialog" aria-modal="true" aria-label="Start game">
+          <div class="start-floating">
+            <h1 class="start-title">UNDEAD FLAGS</h1>
+            <p class="start-best-pill">HIGH SCORE <strong id="start-best-value">0</strong></p>
+
+            <button
+              id="start-btn"
+              type="button"
+              class="pixel-play-btn"
+              aria-label="Play Undead Flags"
+              title="Play (Enter)"
+            >
+              <svg class="pixel-play-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill="currentColor" d="M4 2h2v1h2v1h2v1h2v2h1v2h-1v2h-2v1H8v1H6v1H4V2z" />
+              </svg>
+            </button>
+
+            <p class="start-hint">PRESS PLAY OR ENTER</p>
           </div>
         </div>
 
-        <!-- Flag & Typing panel overlay -->
-        <section class="typing-panel" aria-label="Country flag input">
+        <!-- Pixel-Art Pause Overlay -->
+        <div id="pause-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Game paused">
+          <div class="modal-card pause-card pixel-panel">
+            <h2 class="pause-title">PAUSED</h2>
+            <p class="modal-subtitle">Press Esc or tap Play to continue defending.</p>
+            <div class="modal-actions">
+              <button
+                id="resume-btn"
+                type="button"
+                class="pixel-btn accent-btn icon-action-btn"
+                aria-label="Resume game"
+                title="Resume (Esc)"
+              >
+                <svg class="pixel-icon-lg" viewBox="0 0 16 16" aria-hidden="true">
+                  <path fill="currentColor" d="M4 2h2v2h2v2h2v1h2v2h-2v1H8v2H6v2H4V2z" />
+                </svg>
+              </button>
+              <button
+                id="pause-restart-btn"
+                type="button"
+                class="pixel-btn secondary-btn modal-btn"
+              >
+                RESTART
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pixel-Art Game Over Overlay -->
+        <div id="gameover-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+          <div class="modal-card gameover-card pixel-panel">
+            <h2 class="gameover-title">GAME OVER</h2>
+            <p class="modal-subtitle">The zombies broke through the line.</p>
+            <div class="gameover-stats">
+              <div class="stat-box pixel-inset">
+                <span class="stat-label">WAVE</span>
+                <span id="go-wave" class="stat-value">1</span>
+              </div>
+              <div class="stat-box pixel-inset">
+                <span class="stat-label">ZOMBIES</span>
+                <span id="go-kills" class="stat-value">0</span>
+              </div>
+              <div class="stat-box pixel-inset">
+                <span class="stat-label">SCORE</span>
+                <span id="go-score" class="stat-value">0</span>
+              </div>
+              <div class="stat-box pixel-inset">
+                <span class="stat-label">BEST</span>
+                <span id="go-best" class="stat-value">0</span>
+              </div>
+              <div class="stat-box pixel-inset">
+                <span class="stat-label">ACCURACY</span>
+                <span id="go-accuracy" class="stat-value">0%</span>
+              </div>
+              <div class="stat-box pixel-inset">
+                <span class="stat-label">MAX STREAK</span>
+                <span id="go-streak" class="stat-value">0x</span>
+              </div>
+            </div>
+            <div id="go-fatal-flag" class="fatal-flag pixel-inset"></div>
+            <button id="restart-btn" type="button" class="pixel-btn accent-btn modal-btn">
+              PLAY AGAIN
+            </button>
+          </div>
+        </div>
+
+        <!-- Pixel-Art Flag & Typing panel overlay -->
+        <section id="typing-panel" class="typing-panel pixel-panel hidden" aria-label="Country flag input">
           <div class="flag-header">
             <div class="flag-frame" id="flag-display" aria-label="Current flag">
               <div class="flag-placeholder">FLAG SLOT</div>
@@ -89,19 +189,18 @@
           <form id="answer-form" class="answer-form" autocomplete="off">
             <input
               id="country-input"
-              class="country-input"
+              class="country-input pixel-inset"
               type="text"
               placeholder="Type country name in English..."
               spellcheck="false"
               autocapitalize="off"
               autocomplete="off"
-              autofocus
             />
-            <button type="submit" class="submit-btn">FIRE</button>
+            <button type="submit" class="pixel-btn accent-btn submit-btn">FIRE</button>
           </form>
 
           <p id="feedback-line" class="feedback-line">
-            Engine ready — Step 1 base loop active. Press Enter to test input.
+            Type the country name in English and press Enter!
           </p>
         </section>
       </div>

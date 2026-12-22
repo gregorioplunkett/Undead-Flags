@@ -6,17 +6,22 @@ import { WaveManager } from './WaveManager';
 import { ParticleSystem } from './ParticleSystem';
 import type { AnswerVerdict } from '../flags/flagEvaluator';
 
+export type GameMode = 'title' | 'playing' | 'paused' | 'gameover';
+
 export interface GameHudSnapshot {
   hp: number;
   maxHp: number;
   wave: number;
   kills: number;
-  isGameOver: boolean;
+  mode: GameMode;
 }
 
 export interface GameHooks {
   onFps?: (fps: number) => void;
   onHudChange?: (snapshot: GameHudSnapshot) => void;
+  onSoldierHurt?: () => void;
+  onWaveClear?: () => void;
+  onGameOver?: () => void;
 }
 
 export interface AttackOutcome {
@@ -77,7 +82,7 @@ export class Game {
   private readonly maxHp = 100;
   private hp = 100;
   private kills = 0;
-  private isGameOver = false;
+  private mode: GameMode = 'title';
 
   private zombies: Zombie[] = [];
   private floatingTexts: FloatingText[] = [];
@@ -96,9 +101,9 @@ export class Game {
   private screenShakeMagnitude = 3;
   private hurtVignetteAlpha = 0;
 
-  private bannerText = 'WAVE 1';
-  private bannerSubtext = 'DEFEND THE LINE';
-  private bannerTimer = 1.8;
+  private bannerText = '';
+  private bannerSubtext = '';
+  private bannerTimer = 0;
 
   constructor(canvas: HTMLCanvasElement, hooks: GameHooks = {}) {
     this.hooks = hooks;
@@ -133,10 +138,30 @@ export class Game {
     this.loop.stop();
   }
 
+  get currentMode(): GameMode {
+    return this.mode;
+  }
+
+  startRun(): void {
+    this.reset();
+    this.mode = 'playing';
+    this.emitHud();
+  }
+
+  setPaused(paused: boolean): void {
+    if (paused && this.mode === 'playing') {
+      this.mode = 'paused';
+      this.emitHud();
+    } else if (!paused && this.mode === 'paused') {
+      this.mode = 'playing';
+      this.emitHud();
+    }
+  }
+
   reset(): void {
     this.hp = this.maxHp;
     this.kills = 0;
-    this.isGameOver = false;
+    this.mode = 'playing';
     this.zombies = [];
     this.floatingTexts = [];
     this.particles.clear();
@@ -160,7 +185,7 @@ export class Game {
     speedBonus = 0,
     newStreak = 0,
   ): AttackOutcome {
-    if (this.isGameOver) {
+    if (this.mode !== 'playing') {
       return { hadTarget: false, killed: false, killScore: 0 };
     }
 
@@ -275,11 +300,15 @@ export class Game {
       maxHp: this.maxHp,
       wave: this.waveManager.wave,
       kills: this.kills,
-      isGameOver: this.isGameOver,
+      mode: this.mode,
     });
   }
 
   private update(dt: number): void {
+    if (this.mode === 'paused') {
+      return;
+    }
+
     this.elapsed += dt;
 
     // Drift background clouds
@@ -288,6 +317,10 @@ export class Game {
       if (c.x + c.w < 0) {
         c.x = this.pixelCanvas.width + 20;
       }
+    }
+
+    if (this.mode === 'title') {
+      return;
     }
 
     if (this.soldierShootTimer > 0) {
@@ -330,7 +363,7 @@ export class Game {
       }
     }
 
-    if (this.isGameOver) {
+    if (this.mode !== 'playing') {
       return;
     }
 
@@ -340,7 +373,7 @@ export class Game {
 
     for (let i = this.zombies.length - 1; i >= 0; i--) {
       const z = this.zombies[i];
-      const biteDmg = z.update(dt, this.zombieStopX, !this.isGameOver);
+      const biteDmg = z.update(dt, this.zombieStopX, this.mode === 'playing');
       totalDamageToSoldier += biteDmg;
 
       if (z.isAlive) {
@@ -365,12 +398,15 @@ export class Game {
       );
 
       if (this.hp <= 0) {
-        this.isGameOver = true;
+        this.mode = 'gameover';
+        this.hooks.onGameOver?.();
+      } else {
+        this.hooks.onSoldierHurt?.();
       }
       this.emitHud();
     }
 
-    if (this.isGameOver) return;
+    if (this.mode !== 'playing') return;
 
     // Advance wave spawning
     const waveEvent = this.waveManager.update(dt, livingCount, this.spawnX);
@@ -384,6 +420,7 @@ export class Game {
         this.spawnFloatingText(`+${healed} HP`, this.soldierX, this.groundY - 116, '#4ade80', 1.1);
       }
       this.particles.emitWaveClear(this.pixelCanvas.width / 2, 110);
+      this.hooks.onWaveClear?.();
       this.showBanner(
         `WAVE ${waveEvent.waveCleared} CLEARED!`,
         healed > 0 ? `NEXT WAVE INCOMING · +${healed} HP` : 'NEXT WAVE INCOMING',
@@ -535,7 +572,7 @@ export class Game {
     ctx.globalAlpha = 1;
 
     // 8. Wave announcement banner
-    if (this.bannerTimer > 0 && !this.isGameOver) {
+    if (this.bannerTimer > 0 && this.mode === 'playing') {
       this.renderWaveBanner(ctx, width);
     }
 
@@ -543,7 +580,7 @@ export class Game {
 
     // 9. Hurt / Low-HP red edge vignette (unshaken overlay)
     const lowHpPulse =
-      !this.isGameOver && this.hp <= 25 ? 0.16 + Math.sin(this.elapsed * 7) * 0.08 : 0;
+      this.mode === 'playing' && this.hp <= 25 ? 0.16 + Math.sin(this.elapsed * 7) * 0.08 : 0;
     const redAlpha = Math.max(this.hurtVignetteAlpha, lowHpPulse);
     if (redAlpha > 0.01) {
       ctx.save();
@@ -575,8 +612,9 @@ export class Game {
   }
 
   private renderSoldier(ctx: CanvasRenderingContext2D): void {
+    const dead = this.mode === 'gameover';
     let frameKey = 'soldado predeterminado';
-    if (this.isGameOver) {
+    if (dead) {
       frameKey = 'soldado muerto';
     } else if (this.soldierHurtTimer > 0) {
       frameKey = 'soldado daño';
@@ -591,7 +629,7 @@ export class Game {
     const bob = isIdle ? Math.floor(Math.sin(this.elapsed * 4) > 0 ? 0 : 1) : 0;
     const hurtOffset = this.soldierHurtTimer > 0 ? -3 : 0;
     const recoil = Math.round(this.soldierRecoilOffset);
-    const footY = this.isGameOver ? this.groundY + 14 : this.groundY + 6 + bob;
+    const footY = dead ? this.groundY + 14 : this.groundY + 6 + bob;
 
     this.drawGroundSprite(ctx, frame, this.soldierX + hurtOffset + recoil, footY, 114);
   }

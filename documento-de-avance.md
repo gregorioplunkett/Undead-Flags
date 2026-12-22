@@ -155,6 +155,40 @@ Elevar la sensación arcade del combate con partículas pixel-art, escenario atm
 
 ---
 
-## Próximos pasos (pendientes)
+## Paso 5 — Pantalla de inicio, pausa, estadísticas completas y sonido retro 8-bit
 
-- [ ] **Paso 5**: Pantalla de inicio, pausa, estadísticas detalladas (precisión, mejor racha, bandera que te mató) y efectos de sonido retro 8-bit.
+**Estado:** Completado
+
+### Objetivo
+Cerrar el ciclo completo de juego (inicio → partida → pausa → Game Over) con estadísticas detalladas y audio retro 8-bit liviano sin dependencias externas.
+
+### Qué se hizo y por qué
+
+1. **Sintetizador de sonido retro 8-bit (`src/engine/SoundFX.ts`)**
+   - Construido sobre **Web Audio API** (cero archivos MP3/WAV externos): genera disparo con ruido blanco y golpe cuadrado, ping agudo en aciertos `FAST!`, disparo suave en `typo`, zumbido grave en `miss`, baja de zombie, golpe al soldado, fanfarria ascendente al limpiar oleada y secuencia descendente en Game Over.
+   - Botón `SFX: ON/OFF` en el HUD con preferencia persistida en `localStorage` (`undead-flags-muted`).
+
+2. **Estados de partida y pausa (`src/engine/Game.ts`, `src/main.ts`)**
+   - Se incorporaron los 4 modos del juego: `title`, `playing`, `paused` y `gameover`.
+   - En `title`, el escenario nocturno con nubes, estrellas y el soldado animado corren de fondo detrás de la pantalla de inicio.
+   - En `paused` (`Esc` o botón `PAUSE`), se congelan tanto el combate como el temporizador del bono de velocidad para que pausar no altere el bonus al retomar.
+
+3. **Pantalla de inicio, pausa y Game Over detallado (`index.html`, `src/style.css`, `src/main.ts`)**
+   - **Pantalla de inicio**: título **UNDEAD FLAGS**, resumen visual de las 3 reglas (`EXACT`, `TYPO`, `MISS`), récord histórico y arranque con clic o tecla `Enter`.
+   - **Pausa**: modal con botones `RESUME` y `RESTART`.
+   - **Game Over enriquecido**: muestra oleada alcanzada, zombies derrotados, puntaje, mejor puntaje, **precisión (%)**, **racha máxima** y la **bandera activa que estaba en pantalla al caer** (miniatura SVG + nombre del país).
+
+### Ajustes de interfaz pixel-art posteriores al Paso 5
+- **Tipografía**: stack `'Quokka', 'Pixelify Sans', 'Press Start 2P'` (con Google Fonts cargado en `index.html`).
+- **Inicio flotante**: se removió la tarjeta del inicio; el título **UNDEAD FLAGS** ahora flota grande con animación de rebote directo sobre el escenario nocturno junto a un botón grande de **Play** (`▶`) pixel-art.
+- **UI 100% pixel-art**: HUD, tarjetas de Pausa/Game Over, panel de escritura, inputs y botones estilizados con bordes rectos, biseles 3D pixelados y sombras escalonadas (sin esquinas redondeadas).
+- **Controles refinados**: se eliminó el contador de FPS del HUD, el botón de SFX pasó a ser un *toggle switch* deslizable con ícono de parlante, y los controles de Play/Pause usan íconos SVG pixel-art (`❚❚` / `▶`).
+
+### Verificación
+- `npm run build` (`tsc --noEmit && vite build`) ejecutado sin errores de tipos ni de empaquetado.
+
+---
+
+## Resumen
+
+Los 5 pasos planificados de **Undead Flags v1** están completos y compilando limpio.
