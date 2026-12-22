@@ -158,6 +158,24 @@ export class Game {
     }
   }
 
+  returnToTitle(): void {
+    this.hp = this.maxHp;
+    this.kills = 0;
+    this.mode = 'title';
+    this.zombies = [];
+    this.floatingTexts = [];
+    this.particles.clear();
+    this.tracer = null;
+    this.soldierShootTimer = 0;
+    this.soldierRecoilOffset = 0;
+    this.soldierHurtTimer = 0;
+    this.screenShakeTimer = 0;
+    this.hurtVignetteAlpha = 0;
+    this.bannerTimer = 0;
+    this.waveManager.reset();
+    this.emitHud();
+  }
+
   reset(): void {
     this.hp = this.maxHp;
     this.kills = 0;
@@ -446,89 +464,13 @@ export class Game {
       ctx.translate(dx, dy);
     }
 
-    // 1. Night sky bands (pixel-art gradient)
-    ctx.fillStyle = '#0f1629';
-    ctx.fillRect(0, 0, width, 86);
-    ctx.fillStyle = '#17213a';
-    ctx.fillRect(0, 86, width, 74);
-    ctx.fillStyle = '#222f4f';
-    ctx.fillRect(0, 160, width, this.groundY - 160);
+    // 1. Post-apocalyptic war-zone sky, ruined skyline & burning building
+    this.renderWarzoneBackground(ctx, width);
 
-    // Twinkling pixel stars
-    const stars = [
-      [48, 28], [125, 52], [216, 24], [325, 44],
-      [424, 32], [517, 58], [590, 26], [170, 82], [468, 90], [290, 72],
-    ];
-    for (let i = 0; i < stars.length; i++) {
-      const [sx, sy] = stars[i];
-      const twinkle = Math.sin(this.elapsed * 2.5 + i * 1.7) > -0.35;
-      ctx.fillStyle = twinkle ? '#e2e8f0' : '#64748b';
-      ctx.fillRect(sx, sy, 2, 2);
-    }
+    // 2. Battle-scarred road & rubble ground plane
+    this.renderWarzoneRoad(ctx, width, height);
 
-    // Moon with subtle halo
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.08)';
-    ctx.fillRect(538, 24, 36, 36);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(544, 30, 24, 24);
-    ctx.fillStyle = '#0f1629';
-    ctx.fillRect(555, 30, 13, 13);
-
-    // Drifting pixel clouds
-    ctx.fillStyle = 'rgba(30, 41, 68, 0.72)';
-    for (const c of this.clouds) {
-      const cx = Math.round(c.x);
-      ctx.fillRect(cx, c.y, c.w, c.h);
-      ctx.fillRect(cx + 10, c.y - 4, c.w - 22, 4);
-    }
-
-    // Distant silhouette skyline with warm lit pixel windows
-    const buildings = [
-      [0, 178, 52, 58],
-      [56, 162, 42, 74],
-      [108, 188, 62, 48],
-      [186, 170, 38, 66],
-      [252, 182, 70, 54],
-      [356, 156, 48, 80],
-      [426, 180, 58, 56],
-      [508, 168, 54, 68],
-      [576, 186, 64, 50],
-    ];
-    for (let bi = 0; bi < buildings.length; bi++) {
-      const [bx, by, bw, bh] = buildings[bi];
-      ctx.fillStyle = '#131b2e';
-      ctx.fillRect(bx, by, bw, bh);
-
-      // Lit pixel windows
-      ctx.fillStyle = '#eab308';
-      for (let wy = by + 8; wy < this.groundY - 12; wy += 12) {
-        for (let wx = bx + 6; wx < bx + bw - 8; wx += 10) {
-          if ((wx + wy + bi * 7) % 3 === 0) {
-            ctx.fillRect(wx, wy, 4, 4);
-          }
-        }
-      }
-    }
-
-    // 2. Ground plane (pixel-art road & grass edge)
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, this.groundY, width, height - this.groundY);
-
-    // Top grass/curb strip
-    ctx.fillStyle = '#2d4a3e';
-    ctx.fillRect(0, this.groundY, width, 6);
-    ctx.fillStyle = '#3f6a58';
-    for (let x = 0; x < width; x += 16) {
-      ctx.fillRect(x, this.groundY, 8, 2);
-    }
-
-    // Road lane dashes
-    ctx.fillStyle = '#475569';
-    for (let x = 10; x < width; x += 36) {
-      ctx.fillRect(x, this.groundY + 22, 18, 3);
-    }
-
-    // Pixel-art sandbag barricade marking the defense line
+    // Pixel-art sandbag & barbed-wire barricade marking the defense line
     this.renderBarricade(ctx, this.barricadeX, this.groundY + 6);
 
     // 3. Soldier (left side)
@@ -591,23 +533,318 @@ export class Game {
     }
   }
 
+  private renderWarzoneBackground(ctx: CanvasRenderingContext2D, width: number): void {
+    // 1. Smoky war-zone sky bands (soot -> charred plum -> ember horizon)
+    ctx.fillStyle = '#120d14';
+    ctx.fillRect(0, 0, width, 66);
+    ctx.fillStyle = '#1f151b';
+    ctx.fillRect(0, 66, width, 62);
+    ctx.fillStyle = '#331d1d';
+    ctx.fillRect(0, 128, width, 62);
+    ctx.fillStyle = '#4f241c';
+    ctx.fillRect(0, 190, width, this.groundY - 190);
+
+    // Distant flickering horizon glow behind the burning ruin
+    const firePulse = 0.85 + Math.sin(this.elapsed * 9.5) * 0.15;
+    ctx.fillStyle = `rgba(234, 88, 12, ${(0.18 * firePulse).toFixed(3)})`;
+    ctx.fillRect(284, 114, 184, 122);
+    ctx.fillStyle = `rgba(249, 115, 22, ${(0.14 * firePulse).toFixed(3)})`;
+    ctx.fillRect(322, 134, 108, 102);
+
+    // Pale hazy moon veiled by smoke
+    ctx.fillStyle = 'rgba(254, 215, 170, 0.09)';
+    ctx.fillRect(540, 22, 34, 34);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(546, 28, 22, 22);
+    ctx.fillStyle = '#120d14';
+    ctx.fillRect(556, 28, 12, 12);
+
+    // Ash & smoke clouds drifting across the sky
+    ctx.fillStyle = 'rgba(38, 28, 34, 0.78)';
+    for (const c of this.clouds) {
+      const cx = Math.round(c.x);
+      ctx.fillRect(cx, c.y, c.w, c.h);
+      ctx.fillRect(cx + 10, c.y - 4, c.w - 22, 4);
+      ctx.fillRect(cx + 6, c.y + c.h, c.w - 16, 3);
+    }
+
+    // 2. Far background ruined silhouette layer
+    ctx.fillStyle = '#1c1317';
+    const farRuins = [
+      [12, 166, 46, 70],
+      [96, 154, 38, 82],
+      [218, 160, 52, 76],
+      [430, 152, 44, 84],
+      [548, 162, 54, 74],
+    ];
+    for (const [rx, ry, rw, rh] of farRuins) {
+      ctx.fillRect(rx, ry, rw, rh);
+      // Jagged blasted roofline cutout
+      ctx.fillStyle = '#331d1d';
+      ctx.fillRect(rx + 6, ry, 10, 6);
+      ctx.fillRect(rx + rw - 14, ry, 8, 10);
+      ctx.fillStyle = '#1c1317';
+    }
+
+    // 3. Midground war-torn buildings (jagged roofs, exposed rebar, broken windows)
+    const ruins = [
+      { x: 0, y: 174, w: 54, h: 62, notchX: 28, notchW: 16, antenna: 12 },
+      { x: 58, y: 158, w: 46, h: 78, notchX: 8, notchW: 14, antenna: 34 },
+      { x: 112, y: 186, w: 66, h: 50, notchX: 38, notchW: 20, antenna: -1 },
+      { x: 186, y: 168, w: 48, h: 68, notchX: 16, notchW: 18, antenna: 6 },
+      { x: 248, y: 180, w: 72, h: 56, notchX: 44, notchW: 16, antenna: -1 },
+      // x: 344..404 reserved for the main burning building!
+      { x: 420, y: 176, w: 62, h: 60, notchX: 10, notchW: 18, antenna: 48 },
+      { x: 494, y: 164, w: 58, h: 72, notchX: 30, notchW: 16, antenna: -1 },
+      { x: 564, y: 182, w: 76, h: 54, notchX: 18, notchW: 22, antenna: 54 },
+    ];
+
+    for (let i = 0; i < ruins.length; i++) {
+      const r = ruins[i];
+      ctx.fillStyle = '#140f14';
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+
+      // Blasted roof chunks & exposed rebar
+      ctx.fillStyle = '#331d1d';
+      ctx.fillRect(r.x + r.notchX, r.y, r.notchW, 8);
+      ctx.fillRect(r.x + r.notchX + 4, r.y + 8, Math.max(4, r.notchW - 8), 4);
+
+      if (r.antenna >= 0) {
+        ctx.fillStyle = '#140f14';
+        ctx.fillRect(r.x + r.antenna, r.y - 14, 2, 14);
+        ctx.fillRect(r.x + r.antenna - 3, r.y - 10, 8, 2);
+      }
+
+      // Broken dark/amber-reflected windows
+      for (let wy = r.y + 14; wy < this.groundY - 12; wy += 12) {
+        for (let wx = r.x + 6; wx < r.x + r.w - 8; wx += 11) {
+          const hash = (wx + wy + i * 11) % 5;
+          if (hash === 0) {
+            // Faint fire reflection in shattered window
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.45)';
+            ctx.fillRect(wx, wy, 4, 5);
+          } else if (hash === 1 || hash === 2) {
+            // Dark hollow broken window
+            ctx.fillStyle = '#26181c';
+            ctx.fillRect(wx, wy, 5, 5);
+          }
+        }
+      }
+    }
+
+    // 4. Main Burning Building (x=344..404, roof at y=148) with animated flames & smoke!
+    this.renderBurningBuilding(ctx, 344, 148, 60, this.groundY - 148);
+
+    // 5. Rubble mounds along the base of the skyline
+    ctx.fillStyle = '#1a1417';
+    for (let x = 0; x < width; x += 42) {
+      const moundH = 4 + ((x * 13) % 7);
+      ctx.fillRect(x, this.groundY - moundH, 24, moundH);
+      ctx.fillRect(x + 6, this.groundY - moundH - 3, 12, 3);
+    }
+
+    // 6. Drifting ambient ash & glowing embers across the sky
+    for (let i = 0; i < 16; i++) {
+      const speedX = 14 + (i % 5) * 6;
+      const speedY = 8 + (i % 4) * 5;
+      const ex = ((i * 53 - this.elapsed * speedX) % width + width) % width;
+      const ey = ((i * 29 - this.elapsed * speedY) % (this.groundY - 10) + (this.groundY - 10)) % (this.groundY - 10);
+      const isEmber = i % 3 !== 0;
+      ctx.fillStyle = isEmber
+        ? i % 2 === 0
+          ? '#fb923c'
+          : '#facc15'
+        : '#9ca3af';
+      ctx.fillRect(Math.round(ex), Math.round(ey), 2, 2);
+    }
+  }
+
+  private renderBurningBuilding(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void {
+    // Rising dark pixel smoke plume billowing diagonally up-left
+    for (let i = 0; i < 14; i++) {
+      const cycle = ((this.elapsed * 0.55 + i / 14) % 1);
+      const smokeX = Math.round(x + w * 0.52 - cycle * 58 + Math.sin(this.elapsed * 2.2 + i) * 5);
+      const smokeY = Math.round(y - 12 - cycle * 118);
+      const size = Math.round(8 + cycle * 14);
+      const alpha = (1 - cycle) * 0.52;
+      ctx.fillStyle = `rgba(24, 18, 22, ${alpha.toFixed(3)})`;
+      ctx.fillRect(smokeX - Math.round(size / 2), smokeY, size, Math.round(size * 0.8));
+    }
+
+    // Charred building silhouette
+    ctx.fillStyle = '#120c10';
+    ctx.fillRect(x, y, w, h);
+
+    // Warm orange edge rim-light on the ruined upper walls from the fire
+    ctx.fillStyle = 'rgba(234, 88, 12, 0.35)';
+    ctx.fillRect(x, y, w, 4);
+    ctx.fillRect(x + 2, y + 4, 2, 28);
+    ctx.fillRect(x + w - 4, y + 4, 2, 28);
+
+    // Shattered top roofline teeth
+    ctx.fillStyle = '#331d1d';
+    ctx.fillRect(x + 10, y, 14, 7);
+    ctx.fillRect(x + 36, y, 12, 9);
+
+    // Animated rooftop flames spanning the broken roof
+    this.renderPixelFlames(ctx, x + 4, y + 4, w - 8, 28, 12, 0);
+
+    // Two blown-out upper windows actively engulfed in flames
+    const burningWindows = [
+      { wx: x + 10, wy: y + 22, ww: 14, wh: 14, phase: 1.4 },
+      { wx: x + 36, wy: y + 32, ww: 14, wh: 14, phase: 3.1 },
+    ];
+    for (const bw of burningWindows) {
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(bw.wx, bw.wy, bw.ww, bw.wh);
+      this.renderPixelFlames(ctx, bw.wx + 1, bw.wy + bw.wh, bw.ww - 2, 16, 4, bw.phase);
+    }
+
+    // Lower dark/smoldering windows
+    for (let wy = y + 54; wy < this.groundY - 10; wy += 14) {
+      ctx.fillStyle = '#291718';
+      ctx.fillRect(x + 10, wy, 10, 7);
+      ctx.fillRect(x + 26, wy, 10, 7);
+      ctx.fillRect(x + 42, wy, 10, 7);
+    }
+
+    // Rising bright fire sparks above the burning roof
+    for (let i = 0; i < 8; i++) {
+      const cycle = (this.elapsed * 0.9 + i * 0.13) % 1;
+      const sx = Math.round(x + 8 + ((i * 19) % (w - 16)) - cycle * 18 + Math.sin(this.elapsed * 6 + i) * 3);
+      const sy = Math.round(y - 6 - cycle * 64);
+      ctx.fillStyle = cycle < 0.45 ? '#fef08a' : '#f97316';
+      ctx.globalAlpha = 1 - cycle;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /**
+   * Draws multi-layered flickering pixel-art flames anchored at baseY.
+   */
+  private renderPixelFlames(
+    ctx: CanvasRenderingContext2D,
+    startX: number,
+    baseY: number,
+    width: number,
+    maxHeight: number,
+    columns: number,
+    phaseOffset: number,
+  ): void {
+    const colW = Math.max(2, Math.floor(width / columns));
+    const stepTime = Math.floor(this.elapsed * 14); // Stepped 14fps pixel-art flame animation
+
+    for (let i = 0; i < columns; i++) {
+      const cx = startX + i * colW;
+      const centerBias = 1 - Math.abs((i + 0.5) / columns - 0.5) * 1.15;
+      const wave1 = Math.sin(stepTime * 0.75 + i * 1.3 + phaseOffset);
+      const wave2 = Math.cos(stepTime * 1.25 - i * 0.9 + phaseOffset);
+      const intensity = Math.max(0.22, Math.min(1, centerBias * 0.72 + (wave1 * 0.22 + wave2 * 0.16) + 0.25));
+
+      const outerH = Math.max(4, Math.round(maxHeight * intensity));
+      const midH = Math.max(3, Math.round(outerH * 0.72));
+      const coreH = Math.max(2, Math.round(outerH * 0.42));
+
+      // Outer deep red-orange flame
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(cx, baseY - outerH, colW, outerH);
+
+      // Mid bright orange flame
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(cx, baseY - midH, colW, midH);
+
+      // Inner golden-yellow core
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(cx, baseY - coreH, colW, coreH);
+
+      // Hot pale-yellow tip flicker on tallest tongues
+      if (intensity > 0.72 && (stepTime + i) % 2 === 0) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cx, baseY - outerH - 2, Math.max(2, colW - 1), 2);
+      }
+    }
+  }
+
+  private renderWarzoneRoad(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    // Cracked dark asphalt
+    ctx.fillStyle = '#29292e';
+    ctx.fillRect(0, this.groundY, width, height - this.groundY);
+
+    // Scorched dirt & dead weeds curb strip
+    ctx.fillStyle = '#3b2f26';
+    ctx.fillRect(0, this.groundY, width, 6);
+    ctx.fillStyle = '#524133';
+    for (let x = 0; x < width; x += 18) {
+      ctx.fillRect(x, this.groundY, 8, 2);
+    }
+
+    // Faded cracked yellow road dashes
+    ctx.fillStyle = '#78663a';
+    for (let x = 10; x < width; x += 40) {
+      ctx.fillRect(x, this.groundY + 22, 16, 3);
+      ctx.fillStyle = '#29292e';
+      ctx.fillRect(x + 7, this.groundY + 22, 2, 3); // weathered crack
+      ctx.fillStyle = '#78663a';
+    }
+
+    // Asphalt cracks & small debris pebbles
+    ctx.fillStyle = '#18181b';
+    const cracks = [
+      [82, 12, 14, 2],
+      [94, 14, 6, 2],
+      [218, 30, 18, 2],
+      [340, 15, 12, 2],
+      [462, 28, 16, 2],
+      [560, 14, 14, 2],
+    ];
+    for (const [cx, cy, cw, ch] of cracks) {
+      ctx.fillRect(cx, this.groundY + cy, cw, ch);
+    }
+
+    ctx.fillStyle = '#4b4846';
+    for (let x = 24; x < width; x += 58) {
+      ctx.fillRect(x, this.groundY + 8, 4, 3);
+      ctx.fillRect(x + 28, this.groundY + 34, 3, 2);
+    }
+  }
+
   private renderBarricade(ctx: CanvasRenderingContext2D, x: number, groundY: number): void {
+    // Barbed-wire wooden X-post behind the sandbags
+    ctx.fillStyle = '#4a3728';
+    ctx.fillRect(x - 14, groundY - 22, 3, 20);
+    ctx.fillRect(x + 12, groundY - 22, 3, 20);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(x - 15, groundY - 19, 31, 2);
+    ctx.fillRect(x - 15, groundY - 14, 31, 1);
+    // Tiny pixel barbs
+    ctx.fillStyle = '#cbd5e1';
+    for (let bx = x - 11; bx <= x + 10; bx += 7) {
+      ctx.fillRect(bx, groundY - 20, 2, 4);
+    }
+
     // Ground shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-    ctx.fillRect(x - 12, groundY - 2, 26, 4);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.fillRect(x - 13, groundY - 2, 28, 4);
 
     // Bottom row of sandbags
-    ctx.fillStyle = '#786246';
+    ctx.fillStyle = '#6b563c';
     ctx.fillRect(x - 10, groundY - 8, 12, 7);
     ctx.fillRect(x + 1, groundY - 8, 12, 7);
-    ctx.fillStyle = '#9c8360';
+    ctx.fillStyle = '#8f7656';
     ctx.fillRect(x - 9, groundY - 7, 9, 2);
     ctx.fillRect(x + 2, groundY - 7, 9, 2);
 
     // Top sandbag
-    ctx.fillStyle = '#8b7355';
+    ctx.fillStyle = '#7c6548';
     ctx.fillRect(x - 5, groundY - 14, 13, 7);
-    ctx.fillStyle = '#b09673';
+    ctx.fillStyle = '#a38967';
     ctx.fillRect(x - 4, groundY - 13, 10, 2);
   }
 

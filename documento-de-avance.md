@@ -182,7 +182,8 @@ Cerrar el ciclo completo de juego (inicio → partida → pausa → Game Over) c
 - **Tipografía**: stack `'Quokka', 'Pixelify Sans', 'Press Start 2P'` (con Google Fonts cargado en `index.html`).
 - **Inicio flotante**: se removió la tarjeta del inicio; el título **UNDEAD FLAGS** ahora flota grande con animación de rebote directo sobre el escenario nocturno junto a un botón grande de **Play** (`▶`) pixel-art.
 - **UI 100% pixel-art**: HUD, tarjetas de Pausa/Game Over, panel de escritura, inputs y botones estilizados con bordes rectos, biseles 3D pixelados y sombras escalonadas (sin esquinas redondeadas).
-- **Controles refinados**: se eliminó el contador de FPS del HUD, el botón de SFX pasó a ser un *toggle switch* deslizable con ícono de parlante, y los controles de Play/Pause usan íconos SVG pixel-art (`❚❚` / `▶`).
+- **Controles refinados**: se eliminó el contador de FPS del HUD, el botón de SFX pasó a ser un *toggle switch* deslizable con ícono de parlante, los controles de Play/Pause usan íconos SVG pixel-art (`❚❚` / `▶`) y el menú de pausa suma un botón pixel-art de **Home** para volver al inicio.
+- **Fondo post-apocalíptico / zona de guerra** (`src/engine/Game.ts`): cielo ceniciento con resplandor de fuego en el horizonte, cenizas y brasas flotando, skyline de edificios en ruinas con techos destrozados y antenas rotas, **un edificio central prendido fuego con llamas pixel-art animadas** (en el techo y ventanas, columna de humo y chispas ascendentes), asfalto agrietado con escombros y alambre de púas en la barricada.
 
 ### Verificación
 - `npm run build` (`tsc --noEmit && vite build`) ejecutado sin errores de tipos ni de empaquetado.

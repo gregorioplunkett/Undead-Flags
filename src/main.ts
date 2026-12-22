@@ -26,6 +26,7 @@ const startBtn = document.getElementById('start-btn');
 
 const pauseOverlay = document.getElementById('pause-overlay');
 const resumeBtn = document.getElementById('resume-btn');
+const pauseHomeBtn = document.getElementById('pause-home-btn');
 const pauseRestartBtn = document.getElementById('pause-restart-btn');
 
 const gameOverOverlay = document.getElementById('gameover-overlay');
@@ -223,6 +224,20 @@ function togglePause(): void {
   }
 }
 
+function returnToTitle(): void {
+  streak = 0;
+  maxStreak = 0;
+  totalAttempts = 0;
+  hitAttempts = 0;
+  score = 0;
+  pausedAt = null;
+  updateScoreHud();
+  if (countryInput) {
+    countryInput.value = '';
+  }
+  game.returnToTitle();
+}
+
 // Initial setup (renders live animated backdrop behind Start screen)
 updateMuteButton();
 updateScoreHud();
@@ -299,6 +314,7 @@ answerForm?.addEventListener('submit', (event) => {
 startBtn?.addEventListener('click', startNewRun);
 restartBtn?.addEventListener('click', startNewRun);
 pauseRestartBtn?.addEventListener('click', startNewRun);
+pauseHomeBtn?.addEventListener('click', returnToTitle);
 pauseBtn?.addEventListener('click', togglePause);
 resumeBtn?.addEventListener('click', togglePause);
 muteBtn?.addEventListener('click', () => {
