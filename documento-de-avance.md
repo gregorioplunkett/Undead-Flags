@@ -1,0 +1,96 @@
+# Documento de avance — Undead Flags
+
+Historial paso a paso de lo implementado en el proyecto, decisiones técnicas y archivos creados o modificados en cada etapa.
+
+---
+
+## Paso 1 — Setup base, motor pixel-art e integración inicial de sprites
+
+**Estado:** Completado
+
+### Objetivo
+Dejar armada la estructura base del juego en navegador con un bucle de juego estable, renderizado pixel-art nítido, interfaz superpuesta para tipear y carga funcional de los sprites del soldado y el zombie.
+
+### Qué se hizo y por qué
+
+1. **Inicialización del proyecto (Vite + TypeScript)**
+   - Se configuró un proyecto liviano con **Vite** y **TypeScript en modo estricto** (`strict: true`).
+   - Archivos creados: `package.json`, `tsconfig.json`, `vite.config.ts`.
+   - Comandos disponibles: `npm run dev` (servidor local en `http://localhost:5173`) y `npm run build` (chequeo de tipos + build de producción).
+
+2. **Bucle de juego (`src/engine/GameLoop.ts`)**
+   - Implementa un loop sobre `requestAnimationFrame` que separa actualización lógica (`onUpdate(dt)`) de dibujado (`onRender()`).
+   - Calcula *delta-time* (`dt`) en segundos y lo acota a un máximo de `0.05 s` para evitar saltos bruscos si el usuario cambia de pestaña y vuelve.
+   - Mide los FPS reales y los reporta al HUD cada 0.5 segundos.
+
+3. **Canvas pixel-perfect (`src/engine/PixelCanvas.ts`)**
+   - Define una resolución lógica fija de **640×360 (16:9)** con `imageSmoothingEnabled = false`.
+   - En CSS (`src/style.css`) se aplica `image-rendering: pixelated` para que el canvas escale al tamaño de la ventana sin difuminar el pixel-art.
+
+4. **Cargador y limpieza automática de sprites (`src/engine/SpriteAtlas.ts`)**
+   - Se descomprimieron los sprite sheets del usuario en `public/sprites/soldier/` y `public/sprites/zombie/` (cada uno con su `spritesheet.png` y `spritesheet.json`).
+   - **Normalización de nombres**: usa `.normalize('NFC').toLowerCase()` para leer sin problemas claves con caracteres especiales (como `Soldado daño`).
+   - **Remoción de fondo por *flood-fill***: al cargar cada frame en un canvas oculto, toma el color de fondo sólido desde los bordes exteriores y vuelve transparentes solo los píxeles conectados al exterior. Así elimina el recuadro gris sin borrar detalles internos claros (ojos, dientes o fogonazo).
+   - **Alineación al suelo**: calcula `bottomOffset` (distancia desde el píxel opaco más bajo hasta el borde inferior del frame) para que los pies del soldado y del zombie apoyen siempre sobre el mismo plano horizontal.
+
+5. **Escena inicial y prueba de interacción (`src/engine/Game.ts`)**
+   - Renderiza el fondo pixel-art en capas (cielo nocturno en bandas, estrellas, luna, silueta de ciudad y calle horizontal).
+   - Dibuja al soldado a la izquierda (`soldado predeterminado`) y al zombie a la derecha (`zombie comun`) con leve movimiento de respiración y sombra en el suelo.
+   - Incluye un disparador temporal de prueba (`triggerTestAction()`): al escribir algo y apretar **Enter**, el soldado cambia a `soldado disparando`, aparece una bala trazadora y el zombie reacciona con `zombie balazo` y retroceso.
+
+6. **Capa de interfaz superpuesta (`index.html`, `src/style.css`, `src/main.ts`)**
+   - **HUD superior**: barra de HP del soldado, oleada (`WAVE`), racha (`STREAK`), puntaje (`SCORE`) y contador de `FPS`.
+   - **Panel de bandera y escritura**: marco reservado para mostrar la bandera nítida (sin pixelar), campo `<input>` real del navegador (cómodo y responsivo para tipear rápido) y línea de feedback.
+   - Al hacer clic en cualquier parte del escenario, el foco vuelve automáticamente al campo de texto.
+
+7. **Configuración de repositorio**
+   - Se agregó `.gitignore`, se inicializó Git en la rama `main`, se conectó el remoto `origin` (`Undead-Flags.git`) y se creó `README.md`.
+
+### Verificación
+- `npm run build` (`tsc --noEmit && vite build`) ejecutado sin errores de TypeScript ni de empaquetado.
+
+---
+
+## Paso 2 — Banderas del mundo en inglés y motor de evaluación por ortografía
+
+**Estado:** Completado
+
+### Objetivo
+Incorporar los países del mundo en inglés con sus banderas nítidas (sin pixelar), calcular daño según precisión y velocidad (acierto exacto / error de ortografía / fallo) y cambiar la bandera automáticamente en cada intento.
+
+### Qué se hizo y por qué
+
+1. **Banderas SVG locales (`flag-icons`)**
+   - Se instaló `flag-icons` como dependencia local para renderizar todas las banderas en SVG 4:3 nítido sin depender de CDNs externos ni perder calidad al escalar.
+   - Se ajustó `.flag-frame` en `src/style.css` a proporción exacta `4:3` (`128×96`) con `image-rendering: auto` para contrastar con el canvas pixel-art.
+
+2. **Dataset de 197 países en inglés (`src/flags/countries.ts`)**
+   - Incluye los estados soberanos y territorios ampliamente reconocidos (197 banderas con código ISO 3166-1 alpha-2 validado 1 a 1 contra los SVG de `flag-icons`).
+   - Cada país incluye su nombre canónico en inglés y alias comunes aceptados (ej. `USA` / `US` / `United States of America`, `UK` / `Britain`, `UAE`, `DR Congo` / `DRC`, `Czech Republic`, `Ivory Coast`, `Turkiye`, `Holland`, `Vatican`, etc.).
+
+3. **Motor de evaluación por ortografía (`src/flags/flagEvaluator.ts`)**
+   - **Normalización**: ignora mayúsculas, tildes/diacríticos, signos de puntuación y convierte `&` en `and`.
+   - **Acierto exacto (`exact`)**: daño base completo (`40`) + bonus por velocidad (hasta `+20` si respondés en ≤ 2 s) + bonus por racha (`+3` por combo, tope en `10x`). Suma racha y puntaje.
+   - **Detección de confusión entre países**: antes de perdonar un error de ortografía, verifica si lo escrito coincide exactamente con el nombre de *otro* país (por ejemplo escribir `Iraq` cuando la bandera es `Iran`, o `Nigeria` por `Niger`). En ese caso cuenta como **fallo (`miss`)**, no como typo.
+   - **Error de ortografía (`typo`)**: usa distancia de Levenshtein escalada por el largo del nombre (1 letra para nombres de 4–6 caracteres, 2 para 7–11, 3 para 12+, sin fuzzy-match en siglas de 2–3 letras como `US`/`UK`). Hace daño reducido (`20`), sin bonus de velocidad ni aumento de racha.
+   - **Fallo (`miss`)**: `0` de daño, resetea la racha a `0x` y muestra qué país era.
+
+4. **Mazo sin repeticiones (`src/flags/FlagDeck.ts`)**
+   - Implementa una *shuffle-bag* (Fisher-Yates) para que las 197 banderas roten sin repetirse hasta completar el mazo, evitando además repetir la última bandera al mezclar de nuevo.
+
+5. **Integración visual y cambio automático (`src/main.ts`, `src/engine/Game.ts`, `src/style.css`)**
+   - Al enviar cualquier respuesta (acierto, typo o fallo), la bandera cambia automáticamente por la siguiente.
+   - El canvas muestra el disparo del soldado y números flotantes de daño (`-60`, `-20 TYPO`, `MISS`) sobre el zombie, y el input/feedback refleja el resultado con color (verde / amarillo / rojo) y *shake* en caso de fallo.
+
+### Verificación
+- Validación automática de las 197 claves ISO contra `node_modules/flag-icons/flags/4x3/*.svg`: **197 únicas, 0 faltantes**.
+- Pruebas unitarias rápidas del evaluador (acierto exacto, alias, typo leve, confusión entre países como `Iran`/`Iraq`, y fallo).
+- `npm run build` (`tsc --noEmit && vite build`) sin errores.
+
+---
+
+## Próximos pasos (pendientes)
+
+- [ ] **Paso 3**: Combate horizontal y sistema de oleadas progresivas.
+- [ ] **Paso 4**: Efectos de combate, animaciones completas y feedback visual.
+- [ ] **Paso 5**: Pantallas de inicio/Game Over, puntajes y sonido retro.

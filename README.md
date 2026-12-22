@@ -26,7 +26,7 @@ Abrir `http://localhost:5173` en el navegador.
 ## Estado del proyecto
 
 - [x] **Paso 1**: Setup base, bucle de juego pixel-perfect y carga de sprites del soldado y zombie.
-- [ ] **Paso 2**: Base de países del mundo en inglés, banderas y evaluación por ortografía.
+- [x] **Paso 2**: Base de países del mundo en inglés, banderas y evaluación por ortografía.
 - [ ] **Paso 3**: Combate horizontal y sistema de oleadas progresivas.
 - [ ] **Paso 4**: Efectos de combate, animaciones y feedback visual.
 - [ ] **Paso 5**: Pantallas de inicio/Game Over, puntajes y sonido retro.
