@@ -16,6 +16,8 @@ const streakValue = document.getElementById('streak-value');
 const scoreValue = document.getElementById('score-value');
 const bestValue = document.getElementById('best-value');
 const flagDisplay = document.getElementById('flag-display');
+const speedFill = document.getElementById('speed-fill');
+const speedLabel = document.getElementById('speed-label');
 const answerForm = document.getElementById('answer-form') as HTMLFormElement | null;
 const countryInput = document.getElementById('country-input') as HTMLInputElement | null;
 const feedbackLine = document.getElementById('feedback-line');
@@ -163,10 +165,16 @@ answerForm?.addEventListener('submit', (event) => {
 
   const elapsedSeconds = (performance.now() - flagShownAt) / 1000;
   const result = evaluateAnswer(typed, currentCountry, elapsedSeconds, streak);
-  const attack = game.handleFlagAttack(result.verdict, result.damage);
+  const nextStreak = result.verdict === 'exact' ? streak + 1 : result.verdict === 'typo' ? streak : 0;
+  const attack = game.handleFlagAttack(
+    result.verdict,
+    result.damage,
+    result.speedBonus,
+    nextStreak,
+  );
 
   if (result.verdict === 'exact') {
-    streak += 1;
+    streak = nextStreak;
     score += result.damage * 10 + attack.killScore;
     const speedTag = result.speedBonus > 0 ? ` (+${result.speedBonus} speed)` : '';
     const killTag = attack.killed ? ' · KILL!' : '';
@@ -175,6 +183,7 @@ answerForm?.addEventListener('submit', (event) => {
       feedbackLine.textContent = `EXACT! ${currentCountry.name} — ${result.damage} DMG${speedTag}${killTag}`;
     }
   } else if (result.verdict === 'typo') {
+    streak = nextStreak;
     score += result.damage * 10 + attack.killScore;
     const killTag = attack.killed ? ' · KILL!' : '';
     if (feedbackLine) {
@@ -199,6 +208,30 @@ answerForm?.addEventListener('submit', (event) => {
 });
 
 restartBtn?.addEventListener('click', restartGame);
+
+// Keep speed-bonus meter visually synced while playing
+window.setInterval(() => {
+  if (isGameOver || !speedFill || !speedLabel) return;
+  const elapsed = (performance.now() - flagShownAt) / 1000;
+  const pct = Math.max(0, Math.min(100, (1 - elapsed / 5.0) * 100));
+  speedFill.style.width = `${pct.toFixed(1)}%`;
+
+  if (elapsed <= 2.0) {
+    speedFill.classList.remove('mid', 'low');
+    speedLabel.textContent = 'FAST BONUS +20';
+  } else if (elapsed <= 3.5) {
+    speedFill.classList.add('mid');
+    speedFill.classList.remove('low');
+    speedLabel.textContent = 'QUICK BONUS +12';
+  } else if (elapsed <= 5.0) {
+    speedFill.classList.remove('mid');
+    speedFill.classList.add('low');
+    speedLabel.textContent = 'SPEED BONUS +6';
+  } else {
+    speedFill.classList.remove('mid', 'low');
+    speedLabel.textContent = 'BASE DAMAGE';
+  }
+}, 50);
 
 // Keep input focused when clicking anywhere on the game stage (while playing)
 document.querySelector('.game-stage')?.addEventListener('click', () => {

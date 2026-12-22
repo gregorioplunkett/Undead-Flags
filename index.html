@@ -74,8 +74,16 @@
 
         <!-- Flag & Typing panel overlay -->
         <section class="typing-panel" aria-label="Country flag input">
-          <div class="flag-frame" id="flag-display" aria-label="Current flag">
-            <div class="flag-placeholder">FLAG SLOT</div>
+          <div class="flag-header">
+            <div class="flag-frame" id="flag-display" aria-label="Current flag">
+              <div class="flag-placeholder">FLAG SLOT</div>
+            </div>
+            <div class="speed-meter" title="Type fast for bonus damage">
+              <div class="speed-meter-bar">
+                <div id="speed-fill" class="speed-fill" style="width: 100%"></div>
+              </div>
+              <span id="speed-label" class="speed-label">FAST BONUS +20</span>
+            </div>
           </div>
 
           <form id="answer-form" class="answer-form" autocomplete="off">

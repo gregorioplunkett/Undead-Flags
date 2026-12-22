@@ -125,7 +125,36 @@ Dar vida al combate completo en el plano horizontal: zombies avanzando por olead
 
 ---
 
+## Paso 4 — Efectos de combate, partículas pixel-art y pulido visual
+
+**Estado:** Completado
+
+### Objetivo
+Elevar la sensación arcade del combate con partículas pixel-art, escenario atmosférico más vivo, retroceso de arma, alertas de racha/velocidad y una barra en vivo del bono de velocidad.
+
+### Qué se hizo y por qué
+
+1. **Sistema de partículas pixel-art (`src/engine/ParticleSystem.ts`)**
+   - Emisor liviano de partículas cuadradas con gravedad y rebote en el suelo (`groundY`):
+     - **Disparo**: casquillo dorado eyectado hacia atrás que rebota en la calle, chispas de fogonazo y pequeña nube de humo.
+     - **Impacto y muerte de zombie**: salpicaduras pixel-art (más intensas en aciertos exactos y bajas).
+     - **Daño al soldado**: chispas/rasguños rojos cuando un zombie conecta un golpe.
+     - **Oleada limpia**: chispas doradas y celestes de celebración.
+
+2. **Escenario atmosférico y *juice* de combate (`src/engine/Game.ts`)**
+   - Estrellas que parpadean, halo de luna, nubes lentas desplazándose, ventanas amarillas encendidas en los edificios del fondo y una **barricada de bolsas de arena** marcando visualmente la línea de defensa.
+   - Retroceso físico (*recoil*) del soldado al disparar y *screen shake* escalado según el evento (crítico rápido, baja de zombie o daño recibido).
+   - Viñeta roja en los bordes del canvas al recibir daño y pulso rojo continuo cuando el soldado cae por debajo de `25% HP`.
+   - Carteles flotantes diferenciados: `-66 FAST!` en celeste cuando respondés en ≤ 2 s, y anuncios de hitos de racha (`3x STREAK!`, `5x STREAK!`, `10x STREAK!`) sobre el soldado.
+
+3. **Medidor visual de bono por velocidad (`index.html`, `src/style.css`, `src/main.ts`)**
+   - Barra delgada debajo de la bandera que muestra en tiempo real la ventana de bonus (`FAST BONUS +20` → `QUICK BONUS +12` → `SPEED BONUS +6` → `BASE DAMAGE`) sin penalizar si se termina el tiempo.
+
+### Verificación
+- `npm run build` (`tsc --noEmit && vite build`) ejecutado sin errores de tipos ni de empaquetado.
+
+---
+
 ## Próximos pasos (pendientes)
 
-- [ ] **Paso 4**: Efectos de combate, partículas, animaciones y feedback visual avanzado.
-- [ ] **Paso 5**: Pantalla de inicio, pausa, estadísticas detalladas y sonido retro 8-bit.
+- [ ] **Paso 5**: Pantalla de inicio, pausa, estadísticas detalladas (precisión, mejor racha, bandera que te mató) y efectos de sonido retro 8-bit.
