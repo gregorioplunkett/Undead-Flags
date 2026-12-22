@@ -1,0 +1,95 @@
+{
+  "frames": {
+    "soldado predeterminado": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 896,
+        "h": 1101
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 896,
+        "h": 1101
+      },
+      "sourceSize": {
+        "w": 896,
+        "h": 1101
+      }
+    },
+    "Soldado daño": {
+      "frame": {
+        "x": 898,
+        "y": 1,
+        "w": 896,
+        "h": 1101
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 896,
+        "h": 1101
+      },
+      "sourceSize": {
+        "w": 896,
+        "h": 1101
+      }
+    },
+    "soldado disparando": {
+      "frame": {
+        "x": 1,
+        "y": 1103,
+        "w": 896,
+        "h": 1101
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 896,
+        "h": 1101
+      },
+      "sourceSize": {
+        "w": 896,
+        "h": 1101
+      }
+    },
+    "soldado muerto": {
+      "frame": {
+        "x": 898,
+        "y": 1103,
+        "w": 896,
+        "h": 1101
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 896,
+        "h": 1101
+      },
+      "sourceSize": {
+        "w": 896,
+        "h": 1101
+      }
+    }
+  },
+  "meta": {
+    "app": "Sprite Sheet Maker",
+    "version": "1.0",
+    "image": "spritesheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1795,
+      "h": 2205
+    },
+    "scale": "1"
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flag Defense — Pixel-Art Typing Game</title>
+  </head>
+  <body>
+    <main id="app">
+      <div class="game-stage">
+        <canvas id="game-canvas" aria-label="Flag Defense game canvas"></canvas>
+
+        <!-- HUD overlay -->
+        <header class="hud" aria-label="Game status">
+          <div class="hud-group">
+            <div class="hud-pill">
+              <span class="hud-label">HP</span>
+              <div class="hp-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                <div id="hp-fill" class="hp-fill" style="width: 100%"></div>
+              </div>
+              <span id="hp-value" class="hud-value">100/100</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">WAVE</span>
+              <span id="wave-value" class="hud-value">1</span>
+            </div>
+          </div>
+
+          <div class="hud-group">
+            <div class="hud-pill">
+              <span class="hud-label">STREAK</span>
+              <span id="streak-value" class="hud-value">0x</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">SCORE</span>
+              <span id="score-value" class="hud-value">0</span>
+            </div>
+            <div class="hud-pill hud-fps">
+              <span id="fps-value">60 FPS</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Flag & Typing panel overlay -->
+        <section class="typing-panel" aria-label="Country flag input">
+          <div class="flag-frame" id="flag-display" aria-label="Current flag">
+            <div class="flag-placeholder">FLAG SLOT</div>
+          </div>
+
+          <form id="answer-form" class="answer-form" autocomplete="off">
+            <input
+              id="country-input"
+              class="country-input"
+              type="text"
+              placeholder="Type country name in English..."
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autofocus
+            />
+            <button type="submit" class="submit-btn">FIRE</button>
+          </form>
+
+          <p id="feedback-line" class="feedback-line">
+            Engine ready — Step 1 base loop active. Press Enter to test input.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

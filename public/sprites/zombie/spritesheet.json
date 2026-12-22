@@ -1,0 +1,95 @@
+{
+  "frames": {
+    "zombie comun": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 884,
+        "h": 1152
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 884,
+        "h": 1152
+      },
+      "sourceSize": {
+        "w": 884,
+        "h": 1152
+      }
+    },
+    "zombie ataca": {
+      "frame": {
+        "x": 886,
+        "y": 1,
+        "w": 884,
+        "h": 1152
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 884,
+        "h": 1152
+      },
+      "sourceSize": {
+        "w": 884,
+        "h": 1152
+      }
+    },
+    "zombie balazo": {
+      "frame": {
+        "x": 1,
+        "y": 1154,
+        "w": 884,
+        "h": 1152
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 884,
+        "h": 1152
+      },
+      "sourceSize": {
+        "w": 884,
+        "h": 1152
+      }
+    },
+    "zombie muerto": {
+      "frame": {
+        "x": 886,
+        "y": 1154,
+        "w": 884,
+        "h": 1152
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 884,
+        "h": 1152
+      },
+      "sourceSize": {
+        "w": 884,
+        "h": 1152
+      }
+    }
+  },
+  "meta": {
+    "app": "Sprite Sheet Maker",
+    "version": "1.0",
+    "image": "spritesheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1771,
+      "h": 2307
+    },
+    "scale": "1"
+  }
+}
