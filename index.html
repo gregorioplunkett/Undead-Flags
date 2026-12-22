@@ -35,11 +35,42 @@
               <span class="hud-label">SCORE</span>
               <span id="score-value" class="hud-value">0</span>
             </div>
+            <div class="hud-pill">
+              <span class="hud-label">BEST</span>
+              <span id="best-value" class="hud-value">0</span>
+            </div>
             <div class="hud-pill hud-fps">
               <span id="fps-value">60 FPS</span>
             </div>
           </div>
         </header>
+
+        <!-- Game Over Overlay -->
+        <div id="gameover-overlay" class="gameover-overlay hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+          <div class="gameover-card">
+            <h2 class="gameover-title">GAME OVER</h2>
+            <p class="gameover-subtitle">The zombies broke through the line.</p>
+            <div class="gameover-stats">
+              <div class="stat-box">
+                <span class="stat-label">WAVE</span>
+                <span id="go-wave" class="stat-value">1</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">ZOMBIES</span>
+                <span id="go-kills" class="stat-value">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SCORE</span>
+                <span id="go-score" class="stat-value">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">BEST</span>
+                <span id="go-best" class="stat-value">0</span>
+              </div>
+            </div>
+            <button id="restart-btn" type="button" class="submit-btn restart-btn">PLAY AGAIN</button>
+          </div>
+        </div>
 
         <!-- Flag & Typing panel overlay -->
         <section class="typing-panel" aria-label="Country flag input">

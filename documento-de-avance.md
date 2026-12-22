@@ -89,8 +89,43 @@ Incorporar los países del mundo en inglés con sus banderas nítidas (sin pixel
 
 ---
 
+## Paso 3 — Combate horizontal y sistema de oleadas progresivas
+
+**Estado:** Completado
+
+### Objetivo
+Dar vida al combate completo en el plano horizontal: zombies avanzando por oleadas crecientes, barras de vida, los 4 estados visuales de ambos personajes, daño al soldado, condición de Game Over y persistencia del mejor puntaje.
+
+### Qué se hizo y por qué
+
+1. **Entidad Zombie y 3 arquetipos (`src/engine/Zombie.ts`)**
+   - Cada zombie avanza desde la derecha (`x = 672`) hasta la línea de ataque del soldado (`x = 166`) y al llegar golpea periódicamente con cooldown.
+   - Tres variantes diferenciadas por velocidad, HP, tamaño y color de barra de vida:
+     - `normal`: equilibrado (`80 HP`, velocidad media, barra verde).
+     - `fast`: rápido y frágil (`45 HP`, más chico, barra amarilla).
+     - `tank`: lento y resistente (`170 HP`, más grande, barra violeta).
+   - Utiliza los 4 estados del sprite sheet del zombie: `zombie comun` (caminar), `zombie balazo` (retroceso e impacto), `zombie ataca` (golpe al soldado) y `zombie muerto` (caída con desvanecimiento).
+
+2. **Gestor de oleadas progresivas (`src/engine/WaveManager.ts`)**
+   - Genera colas de zombies por oleada (`3 + oleada × 2`), acorta gradualmente el intervalo entre apariciones y escala suavemente HP y velocidad en cada oleada.
+   - Oleada 1 introduce walkers y un runner final; Oleada 2 mezcla walkers y runners; desde la Oleada 3 aparecen tanks.
+   - Al limpiar una oleada muestra un banner de transición, cura `+15 HP` al soldado (hasta el máximo de `100`) y lanza la siguiente oleada.
+
+3. **Combate completo y estados del soldado (`src/engine/Game.ts`)**
+   - Cada respuesta correcta o con typo dispara al **zombie vivo más cercano** (marcado con una flecha amarilla pulsante sobre su barra de vida), dibuja la trazadora desde el rifle hasta ese zombie, aplica daño + *knockback* y suma bonus de puntaje al matarlo.
+   - Utiliza los 4 estados del sprite sheet del soldado: `soldado predeterminado`, `soldado disparando`, `soldado daño` (con *screen shake* leve) y `soldado muerto`.
+   - Sincroniza HP, oleada, bajas y estado de Game Over con el HUD en tiempo real.
+
+4. **Game Over, reinicio y récord local (`index.html`, `src/style.css`, `src/main.ts`)**
+   - La barra de vida del HUD cambia de color según el porcentaje (verde → amarillo → rojo).
+   - Al llegar a `0 HP`, se bloquea el campo de texto y aparece el panel de **Game Over** con oleada alcanzada, zombies eliminados, puntaje final, mejor puntaje (`localStorage`) y botón **PLAY AGAIN** para reiniciar la partida limpia.
+
+### Verificación
+- `npm run build` (`tsc --noEmit && vite build`) ejecutado sin errores de tipos ni de empaquetado.
+
+---
+
 ## Próximos pasos (pendientes)
 
-- [ ] **Paso 3**: Combate horizontal y sistema de oleadas progresivas.
-- [ ] **Paso 4**: Efectos de combate, animaciones completas y feedback visual.
-- [ ] **Paso 5**: Pantallas de inicio/Game Over, puntajes y sonido retro.
+- [ ] **Paso 4**: Efectos de combate, partículas, animaciones y feedback visual avanzado.
+- [ ] **Paso 5**: Pantalla de inicio, pausa, estadísticas detalladas y sonido retro 8-bit.
