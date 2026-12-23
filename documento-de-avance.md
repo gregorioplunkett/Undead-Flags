@@ -184,6 +184,7 @@ Cerrar el ciclo completo de juego (inicio → partida → pausa → Game Over) c
 - **UI 100% pixel-art**: HUD, tarjetas de Pausa/Game Over, panel de escritura, inputs y botones estilizados con bordes rectos, biseles 3D pixelados y sombras escalonadas (sin esquinas redondeadas).
 - **Controles refinados**: se eliminó el contador de FPS del HUD, el botón de SFX pasó a ser un *toggle switch* deslizable con ícono de parlante, los controles de Play/Pause usan íconos SVG pixel-art (`❚❚` / `▶`) y el menú de pausa suma un botón pixel-art de **Home** para volver al inicio.
 - **Fondo post-apocalíptico / zona de guerra** (`src/engine/Game.ts`): cielo ceniciento con resplandor de fuego en el horizonte, cenizas y brasas flotando, skyline de edificios en ruinas con techos destrozados y antenas rotas, **un edificio central prendido fuego con llamas pixel-art animadas** (en el techo y ventanas, columna de humo y chispas ascendentes), asfalto agrietado con escombros y alambre de púas en la barricada.
+- **Favicon del sitio**: se generó `public/favicon.png` (64×64 transparente recortado de la cabeza del zombie en `public/sprites/zombie/spritesheet.png`) y se enlazó en `index.html`.
 
 ### Verificación
 - `npm run build` (`tsc --noEmit && vite build`) ejecutado sin errores de tipos ni de empaquetado.
